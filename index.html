@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Museum Exhibit Bingo Caller</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display for museum elegance & Inter for clear classroom legibility -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        museum: {
+                            navy: '#0f172a',
+                            slate: '#1e293b',
+                            card: '#263349',
+                            gold: '#d4af37',
+                            goldLight: '#f3e5ab',
+                            cream: '#faf8f5',
+                            jade: '#10b981',
+                            crimson: '#e11d48'
+                        }
+                    }
+                }
+            }
+        }
+
+        // Define early so inline onerror never throws ReferenceError before main script loads
+        window.handleMainImageError = function() {
+            const imgEl = document.getElementById('activeExhibitImg');
+            const svgContainer = document.getElementById('activeExhibitSvg');
+            const titleEl = document.getElementById('activeExhibitName');
+            if (!imgEl || !svgContainer) return;
+
+            // Ignore empty initial src attribute before any exhibit is drawn
+            if (!imgEl.getAttribute('src')) return;
+
+            const currentTitle = titleEl ? titleEl.textContent : 'Museum Exhibit';
+            imgEl.classList.add('hidden');
+            svgContainer.classList.remove('hidden');
+            if (typeof getFallbackPlaqueHtml === 'function') {
+                svgContainer.innerHTML = getFallbackPlaqueHtml(currentTitle);
+            } else {
+                svgContainer.innerHTML = '<div class="text-amber-300 font-serif text-xl font-bold p-6 text-center">' + currentTitle + '</div>';
+            }
+        };
+    </script>
+
+    <style>
+        /* Custom animations & Bingo Drum Styling */
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* Drum Cage Mesh Pattern */
+        .drum-cage {
+            background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.15) 0%, rgba(15, 23, 42, 0.75) 75%),
+                        repeating-linear-gradient(0deg, transparent, transparent 14px, rgba(212, 175, 55, 0.25) 15px, rgba(212, 175, 55, 0.25) 16px),
+                        repeating-linear-gradient(90deg, transparent, transparent 14px, rgba(212, 175, 55, 0.25) 15px, rgba(212, 175, 55, 0.25) 16px);
+            box-shadow: inset 0 0 35px rgba(0,0,0,0.85), 0 15px 35px rgba(0,0,0,0.5), 0 0 0 6px #b48a28, 0 0 0 10px #1e293b;
+        }
+
+        @keyframes spinDrum {
+            0% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(90deg) scale(1.03); }
+            50% { transform: rotate(180deg) scale(0.98); }
+            75% { transform: rotate(270deg) scale(1.03); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+
+        .drum-spinning {
+            animation: spinDrum 0.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        /* Floating Mini Balls inside Drum */
+        @keyframes bounceBall1 {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(35px, -45px) rotate(120deg); }
+            66% { transform: translate(-30px, -25px) rotate(240deg); }
+        }
+        @keyframes bounceBall2 {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(-40px, -35px) rotate(-140deg); }
+            66% { transform: translate(25px, -50px) rotate(-260deg); }
+        }
+        @keyframes bounceBall3 {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(15px, -60px) rotate(180deg); }
+        }
+
+        .spinning-balls .mini-ball:nth-child(1) { animation: bounceBall1 0.35s infinite ease-in-out; }
+        .spinning-balls .mini-ball:nth-child(2) { animation: bounceBall2 0.4s infinite ease-in-out; }
+        .spinning-balls .mini-ball:nth-child(3) { animation: bounceBall3 0.3s infinite ease-in-out; }
+        .spinning-balls .mini-ball:nth-child(4) { animation: bounceBall1 0.38s infinite reverse ease-in-out; }
+        .spinning-balls .mini-ball:nth-child(5) { animation: bounceBall2 0.32s infinite reverse ease-in-out; }
+        .spinning-balls .mini-ball:nth-child(6) { animation: bounceBall3 0.42s infinite reverse ease-in-out; }
+
+        /* Drawn Bingo Ball Pop-Out Animation */
+        @keyframes ballPopOut {
+            0% {
+                opacity: 0;
+                transform: scale(0.15) translateY(80px) rotate(-180deg);
+            }
+            60% {
+                opacity: 1;
+                transform: scale(1.06) translateY(-10px) rotate(10deg);
+            }
+            80% {
+                transform: scale(0.98) translateY(4px) rotate(-3deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0) rotate(0deg);
+            }
+        }
+
+        .animate-ball-reveal {
+            animation: ballPopOut 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Glossy 3D Bingo Ball Sphere */
+        .bingo-sphere {
+            background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.2) 20%, transparent 55%),
+                        var(--ball-color, #d4af37);
+            box-shadow: inset -10px -10px 25px rgba(0,0,0,0.45), 0 12px 25px rgba(0,0,0,0.5);
+        }
+
+        /* Custom scrollbar for history board */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d4af37;
+        }
+
+        /* Confetti Canvas */
+        #confettiCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-amber-500 selection:text-slate-950">
+
+    <!-- Confetti Overlay for BINGO! Celebrations -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Top Navigation / Header Bar -->
+    <header class="bg-slate-900/95 border-b border-amber-500/30 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30 backdrop-blur-md">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-serif font-extrabold text-xl shadow-lg shadow-amber-500/20">
+                🏛️
+            </div>
+            <div>
+                <h1 class="font-serif text-xl sm:text-2xl font-bold text-amber-400 tracking-wide leading-tight">
+                    Museum Exhibit Bingo
+                </h1>
+                <p class="text-xs text-slate-400 hidden sm:block">Classroom Review &amp; Artifact Caller</p>
+            </div>
+        </div>
+
+        <!-- Status Counter Pill -->
+        <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-4 py-1.5 rounded-full text-sm font-medium">
+            <span class="text-slate-400">Remaining in Drum:</span>
+            <span id="remainingCount" class="text-amber-400 font-bold text-base">12</span>
+            <span class="text-slate-500">/</span>
+            <span id="totalCount" class="text-slate-300">12</span>
+        </div>
+
+        <!-- Action Toolbar -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Sound Toggle -->
+            <button id="soundToggleBtn" onclick="toggleSound()" title="Toggle Sound Effects"
+                class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-400 transition flex items-center gap-1.5 text-sm font-medium">
+                <span id="soundIcon">🔊</span>
+                <span class="hidden md:inline" id="soundLabel">Sound On</span>
+            </button>
+
+            <!-- Edit Exhibits / Upload Photos Modal Trigger -->
+            <button onclick="openEditModal()"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-300 hover:text-amber-200 transition flex items-center gap-2 text-sm font-semibold shadow-sm">
+                <span>🖼️</span>
+                <span>Edit Exhibits</span>
+            </button>
+
+            <!-- Printable Student Cards Generator -->
+            <button onclick="openPrintCardsModal()"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-sky-500/40 text-sky-300 hover:text-sky-200 transition flex items-center gap-2 text-sm font-semibold shadow-sm">
+                <span>🖨️</span>
+                <span class="hidden sm:inline">Student Cards</span>
+            </button>
+
+            <!-- Celebrate BINGO Button -->
+            <button onclick="triggerBingoCelebration()"
+                class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-900/40 transition transform active:scale-95 flex items-center gap-1.5">
+                <span>🎉</span>
+                <span>BINGO!</span>
+            </button>
+
+            <!-- Reset Game Button -->
+            <button onclick="confirmResetModal()" title="Put all balls back in the drum"
+                class="px-3.5 py-2.5 rounded-xl bg-rose-950/70 hover:bg-rose-900/80 border border-rose-700/50 text-rose-300 hover:text-white transition text-sm font-semibold">
+                ↺ Reset
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Projector Stage: Left/Center Drum + Showcase Card, Right History Board -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+        <!-- LEFT & CENTER STAGE (8 Columns on Desktop) -->
+        <section class="lg:col-span-8 flex flex-col justify-between bg-slate-900/70 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-2xl relative overflow-hidden">
+            <!-- Subtle decorative museum corner accents -->
+            <div class="absolute top-0 left-0 w-24 h-24 border-t-2 border-l-2 border-amber-500/20 rounded-tl-3xl pointer-events-none"></div>
+            <div class="absolute bottom-0 right-0 w-24 h-24 border-b-2 border-r-2 border-amber-500/20 rounded-br-3xl pointer-events-none"></div>
+
+            <!-- Top Area: Bingo Drum + Active Drawn Exhibit Display -->
+            <div class="flex-1 flex flex-col md:flex-row items-center justify-center gap-8 my-auto py-2">
+                
+                <!-- Interactive Bingo Ball Tumbler / Drum -->
+                <div class="flex flex-col items-center justify-center shrink-0">
+                    <div class="relative flex flex-col items-center">
+                        <!-- Drum Cage -->
+                        <div id="bingoDrum" class="drum-cage w-48 h-48 sm:w-56 sm:h-56 rounded-full relative flex items-center justify-center overflow-hidden transition-transform">
+                            <!-- Inside Mini Bingo Balls -->
+                            <div id="drumBallsContainer" class="spinning-balls relative w-full h-full flex items-center justify-center">
+                                <div class="mini-ball w-9 h-9 rounded-full bg-gradient-to-br from-amber-300 to-amber-600 shadow-md flex items-center justify-center text-xs font-extrabold text-slate-950 absolute top-12 left-10 border border-white/40">B</div>
+                                <div class="mini-ball w-10 h-10 rounded-full bg-gradient-to-br from-emerald-300 to-emerald-600 shadow-md flex items-center justify-center text-xs font-extrabold text-slate-950 absolute bottom-10 left-12 border border-white/40">I</div>
+                                <div class="mini-ball w-9 h-9 rounded-full bg-gradient-to-br from-rose-300 to-rose-600 shadow-md flex items-center justify-center text-xs font-extrabold text-white absolute top-14 right-10 border border-white/40">N</div>
+                                <div class="mini-ball w-10 h-10 rounded-full bg-gradient-to-br from-sky-300 to-sky-600 shadow-md flex items-center justify-center text-xs font-extrabold text-slate-950 absolute bottom-9 right-12 border border-white/40">G</div>
+                                <div class="mini-ball w-8 h-8 rounded-full bg-gradient-to-br from-purple-300 to-purple-600 shadow-md flex items-center justify-center text-xs font-extrabold text-white absolute top-24 left-20 border border-white/40">O</div>
+                                <div class="mini-ball w-9 h-9 rounded-full bg-gradient-to-br from-orange-300 to-orange-500 shadow-md flex items-center justify-center text-xs font-extrabold text-slate-950 absolute bottom-14 left-24 border border-white/40">🏛️</div>
+                            </div>
+                            <!-- Central Brass Axle -->
+                            <div class="w-6 h-6 rounded-full bg-gradient-to-br from-amber-200 to-amber-600 border-2 border-slate-900 shadow-lg z-10"></div>
+                        </div>
+
+                        <!-- Brass Stand Base & Chute -->
+                        <div class="w-40 h-5 bg-gradient-to-r from-amber-700 via-amber-400 to-amber-700 rounded-full -mt-2 shadow-lg border border-amber-300/40"></div>
+                        <div class="w-48 h-3 bg-slate-800 rounded-full mt-1 border border-slate-700"></div>
+                    </div>
+
+                    <!-- Primary Draw Action Button -->
+                    <button id="drawBtn" onclick="drawNextExhibit()"
+                        class="mt-6 px-7 py-4 rounded-2xl bg-gradient-to-b from-amber-400 via-amber-500 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 font-extrabold text-lg sm:text-xl tracking-wide shadow-xl shadow-amber-500/25 border-b-4 border-amber-800 active:border-b-0 active:translate-y-1 transition-all flex items-center gap-3 cursor-pointer">
+                        <span class="text-2xl">🎱</span>
+                        <span id="drawBtnText">Draw Next Exhibit</span>
+                    </button>
+                    <p class="text-[11px] text-slate-400 mt-2 hidden sm:block">Tip: Press <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-amber-300 font-mono">Space</kbd> to draw</p>
+                </div>
+
+                <!-- Right Side of Stage: Drawn Ball & Giant Classroom Exhibit Display Card -->
+                <div id="showcaseArea" class="flex-1 w-full max-w-xl flex flex-col items-center justify-center">
+                    
+                    <!-- Initial Empty / Ready State -->
+                    <div id="emptyStagePrompt" class="w-full bg-slate-800/60 border-2 border-dashed border-slate-700 rounded-3xl p-8 sm:p-10 text-center flex flex-col items-center justify-center min-h-[360px]">
+                        <div class="w-20 h-20 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-4xl mb-4">
+                            ✨
+                        </div>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-200 mb-2">
+                            Ready to Start Review!
+                        </h2>
+                        <p class="text-slate-400 text-base max-w-md">
+                            Click <strong class="text-amber-400">"Draw Next Exhibit"</strong> to tumble the drum and reveal the next museum artifact on screen.
+                        </p>
+                    </div>
+
+                    <!-- Active Drawn Exhibit Card (Hidden until first draw) -->
+                    <div id="activeExhibitCard" class="hidden w-full bg-museum-cream text-slate-900 rounded-3xl p-5 sm:p-7 shadow-2xl border-4 border-amber-500 relative">
+                        
+                        <!-- Floating Bingo Ball Badge on Top-Left Corner -->
+                        <div id="drawnBallBadge" style="--ball-color: #d97706;"
+                            class="bingo-sphere w-16 h-16 sm:w-20 sm:h-20 rounded-full flex flex-col items-center justify-center text-white font-extrabold absolute -top-6 -left-4 sm:-left-6 border-4 border-white shadow-xl z-20">
+                            <span class="text-[10px] sm:text-xs uppercase tracking-widest opacity-90">BALL</span>
+                            <span id="drawnBallNumber" class="text-xl sm:text-2xl leading-none">#1</span>
+                        </div>
+
+                        <!-- Category / Museum Origin Pill -->
+                        <div class="flex justify-end mb-3">
+                            <span id="activeExhibitTag" class="px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-bold uppercase tracking-wider">
+                                National Palace Museum
+                            </span>
+                        </div>
+
+                        <!-- Large High-Visibility Exhibit Picture Frame -->
+                        <div class="w-full aspect-[4/3] max-h-[310px] sm:max-h-[340px] bg-slate-900 rounded-2xl overflow-hidden border-2 border-slate-200 shadow-inner flex items-center justify-center relative">
+                            <img id="activeExhibitImg" alt="Exhibit Picture" onerror="handleMainImageError()" class="w-full h-full object-contain bg-slate-900 hidden">
+                            <div id="activeExhibitSvg" class="w-full h-full flex items-center justify-center p-4"></div>
+                        </div>
+
+                        <!-- Giant Classroom-Readable Exhibit Name -->
+                        <div class="mt-5 text-center">
+                            <h2 id="activeExhibitName" class="font-serif text-2xl sm:text-4xl md:text-[42px] font-extrabold text-slate-900 leading-tight tracking-tight">
+                                Jadeite Cabbage
+                            </h2>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT SIDEBAR: CALLED EXHIBITS HISTORY BOARD (4 Columns on Desktop) -->
+        <aside class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 flex flex-col shadow-xl max-h-[82vh]">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3.5 mb-4">
+                <div>
+                    <h2 class="font-serif text-xl font-bold text-amber-400 flex items-center gap-2">
+                        <span>📋</span> Called Exhibits
+                    </h2>
+                    <p class="text-xs text-slate-400">Verify student Bingo cards here</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="historyViewToggle" onclick="toggleHistoryView()" title="Switch between List and Grid view"
+                        class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-semibold">
+                        ⊞ Grid
+                    </button>
+                    <span id="calledBadgeCount" class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 font-bold text-sm border border-amber-500/30">
+                        0 / 21
+                    </span>
+                </div>
+            </div>
+
+            <!-- Scrollable List of Called Balls -->
+            <div id="calledHistoryList" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
+                <div id="emptyHistoryMsg" class="h-full min-h-[200px] flex flex-col items-center justify-center text-center text-slate-500 p-4">
+                    <span class="text-3xl mb-2 opacity-60">🎱</span>
+                    <p class="text-sm">No exhibits drawn yet.<br>Drawn items will appear here in order.</p>
+                </div>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- MODAL 1: EDIT EXHIBITS & IMAGE LINKS -->
+    <div id="editModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-5xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            
+            <!-- Modal Header -->
+            <div class="px-6 py-4 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between">
+                <div>
+                    <h3 class="font-serif text-2xl font-bold text-amber-400">Manage Museum Exhibits</h3>
+                    <p class="text-xs sm:text-sm text-slate-400">Edit titles, subtitles, paste image URLs, or upload local photos.</p>
+                </div>
+                <button onclick="closeEditModal()" class="w-9 h-9 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center font-bold text-lg">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Add New Exhibit Form -->
+            <div class="p-5 bg-slate-800/40 border-b border-slate-800">
+                <form id="addExhibitForm" onsubmit="handleAddExhibit(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                    <div class="sm:col-span-4">
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Exhibit Name *</label>
+                        <input type="text" id="newExhibitName" required placeholder="e.g., The Starry Night"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 text-sm">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Museum / Subtitle</label>
+                        <input type="text" id="newExhibitTag" placeholder="e.g., MoMA • New York"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 text-sm">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1">Image URL (or Upload)</label>
+                        <input type="url" id="newExhibitUrl" placeholder="https://..."
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 text-sm">
+                    </div>
+                    <div class="sm:col-span-2 flex gap-2">
+                        <label title="Upload from computer" class="cursor-pointer px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-sm font-medium flex items-center justify-center shrink-0">
+                            <span>📁</span>
+                            <input type="file" id="newExhibitFile" accept="image/*" class="hidden" onchange="previewNewFileName(this)">
+                        </label>
+                        <button type="submit"
+                            class="flex-1 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition">
+                            + Add
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Existing Exhibits List -->
+            <div id="modalExhibitList" class="flex-1 overflow-y-auto p-5 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-4 bg-slate-800/90 border-t border-slate-700 flex flex-wrap items-center justify-between gap-3">
+                <button onclick="restoreDefaultExhibits()" class="text-xs sm:text-sm text-slate-400 hover:text-amber-400 underline">
+                    Restore Default 21 World Museum Exhibits
+                </button>
+                <button onclick="closeEditModal()"
+                    class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg">
+                    Done &amp; Return to Game
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: RESET CONFIRMATION -->
+    <div id="resetModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl">
+            <div class="w-14 h-14 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center text-2xl mx-auto mb-4">
+                ↺
+            </div>
+            <h3 class="font-serif text-2xl font-bold text-white mb-2">Reset Bingo Drum?</h3>
+            <p class="text-slate-400 text-sm mb-6">
+                This will clear the called exhibits history and put all <span id="resetModalCount" class="text-amber-400 font-bold">21</span> exhibit balls back into the drum for a new round.
+            </p>
+            <div class="flex gap-3 justify-center">
+                <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm">
+                    Cancel
+                </button>
+                <button onclick="executeResetGame()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-lg">
+                    Yes, Reset Round
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: PRINTABLE STUDENT BINGO CARDS GENERATOR -->
+    <div id="printCardsModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-slate-800/90 border-b border-slate-700 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 class="font-serif text-2xl font-bold text-sky-400">Student Museum Bingo Cards</h3>
+                    <p class="text-xs sm:text-sm text-slate-400">Randomized 3 × 3 grids featuring the 9 museums (students mark the museum where each drawn exhibit belongs).</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <select id="cardSheetCount" onchange="generateStudentCardsPreview()" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                        <option value="4">4 Cards</option>
+                        <option value="8" selected>8 Cards</option>
+                        <option value="16">16 Cards</option>
+                        <option value="32">32 Cards</option>
+                        <option value="60">60 Cards</option>
+                        <option value="100">100 Cards</option>
+                    </select>
+                    <button onclick="generateStudentCardsPreview()" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-sm font-semibold">
+                        🔀 Shuffle
+                    </button>
+                    <button onclick="printStudentCardsWindow()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-bold shadow">
+                        🖨️ Print Cards
+                    </button>
+                    <button onclick="closePrintCardsModal()" class="w-9 h-9 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-200 flex items-center justify-center font-bold text-lg">
+                        ✕
+                    </button>
+                </div>
+            </div>
+            <div id="studentCardsPreviewContainer" class="flex-1 overflow-y-auto p-6 bg-slate-950/70 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Cards preview populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toastBanner" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-800 border border-amber-500/50 text-white px-5 py-3 rounded-2xl shadow-2xl text-sm font-medium z-50 transition-all duration-300 opacity-0 pointer-events-none translate-y-4">
+        Notification message
+    </div>
+
+    <script>
+        /**
+         * Exact 21 World Museum Exhibits provided by the user
+         * Properly capitalized titles, museum/origin subtitles, and exact image URLs
+         */
+        const DEFAULT_EXHIBITS = [
+            {
+                id: 'ex-1',
+                name: 'Jadeite Cabbage',
+                tag: 'National Palace Museum • Taipei, Taiwan',
+                imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRq_6BmshCB6mM45CDPRcyuAPL-j2OyEH2lTao6C95mHnGzdCqvoYcvZSOe&s=10'
+            },
+            {
+                id: 'ex-2',
+                name: 'Meat-Shaped Stone',
+                tag: 'National Palace Museum • Taipei, Taiwan',
+                imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTTWdr53nhOQt4lUfNJykCU-8szZ9SR4kcrX4SaqHglPA&s=10'
+            },
+            {
+                id: 'ex-3',
+                name: 'Mao Gong Ding',
+                tag: 'National Palace Museum • Taipei, Taiwan',
+                imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRxTSHe7xa4tLQQoDt_LVtjnMCvZuMOoeQSHMav1Z4n21vct5q6guS74-0&s=10'
+            },
+            {
+                id: 'ex-4',
+                name: 'Mona Lisa',
+                tag: 'Louvre Museum • Paris, France',
+                imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT56sK4UHcJ2hfLItT2EAFsu4qrin3fozVMP5v8iDqQkhQw1NtKAqUlwcC&s=10'
+            },
+            {
+                id: 'ex-5',
+                name: 'Winged Victory of Samothrace',
+                tag: 'Louvre Museum • Paris, France',
+                imageUrl: 'https://www.worldhistory.org/img/r/p/1500x1500/5287.jpg'
+            },
+            {
+                id: 'ex-6',
+                name: 'Venus de Milo',
+                tag: 'Louvre Museum • Paris, France',
+                imageUrl: 'https://cdn.britannica.com/02/222202-050-40E1A83B/Statue-of-Venus-de-Milo-Louvre-Paris-France.jpg'
+            },
+            {
+                id: 'ex-7',
+                name: 'Rosetta Stone',
+                tag: 'British Museum • London, UK',
+                imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR2Ahyr_DDWOPc2nTBUtfAKIgd_ozllQD8rspRHMU3I_w&s=10'
+            },
+            {
+                id: 'ex-8',
+                name: 'Sutton Hoo Helmet',
+                tag: 'British Museum • London, UK',
+                imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVlo8PuP5gHWS83OHggW44Axs1hk_5BbKOC5WoCsjQDQ&s=10'
+            },
+            {
+                id: 'ex-9',
+                name: 'Parthenon Sculptures',
+                tag: 'British Museum • London, UK',
+                imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTfIg2g_n9XaFad0yI2nTq_Ors6USwpU1fIHKoC9_GVoT5zX3XC7SBKVdBc&s=10'
+            },
+            {
+                id: 'ex-10',
+                name: 'The Harvesters',
+                tag: 'The Met • New York, USA',
+                imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTLwFTh09ZHl4Ha_wfneeL5m09T5OUSCgc4Ztyl48Uoay9xDFmbojt3v_4&s=10'
+            },
+            {
+                id: 'ex-11',
+                name: 'Portrait of Madame X',
+                tag: 'The Met • New York, USA',
+                imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/a/a4/Madame_X_%28Madame_Pierre_Gautreau%29%2C_John_Singer_Sargent%2C_1884_%28unfree_frame_crop%29.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original'
+            },
+            {
+                id: 'ex-12',
+                name: 'Self-Portrait with a Yellow Straw Hat',
+                tag: 'The Met • New York, USA',
+                imageUrl: 'https://collectionapi.metmuseum.org/api/collection/v1/iiif/436532/1671316/main-image'
+            },
+            {
+                id: 'ex-13',
+                name: 'Gallery of Maps',
+                tag: 'Vatican Museums • Vatican City',
+                imageUrl: 'https://s.wsj.net/public/resources/images/BN-NR538_ICONS0_GR_20160422122118.jpg'
+            },
+            {
+                id: 'ex-14',
+                name: 'Laocoön and His Sons',
+                tag: 'Vatican Museums • Vatican City',
+                imageUrl: 'https://think.nd.edu/wp-content/uploads/2020/07/snite_laccoon-968x1024.jpg'
+            },
+            {
+                id: 'ex-15',
+                name: 'Colossal Statue of Ramses II',
+                tag: 'Egyptian Museum (GEM) • Giza, Egypt',
+                imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQstO9jRKCUqCoWSqMKap-lxqNuNTOFUrx9dJQ7_3vy_Q&s=10'
+            },
+            {
+                id: 'ex-16',
+                name: 'Narmer Palette',
+                tag: 'Egyptian Museum • Cairo, Egypt',
+                imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTN8j6PYOA3TQWCxfRlMscVIdZ4jxJEKjtTGINEnU5Otgcm2kIYMlZVnUJb&s=10'
+            },
+            {
+                id: 'ex-17',
+                name: "King Tut's Golden Death Mask",
+                tag: 'Egyptian Museum (GEM) • Giza, Egypt',
+                imageUrl: 'https://i0.wp.com/egypt-museum.com/wp-content/uploads/2022/07/Mask-of-Tutankhamun.jpg?ssl=1'
+            },
+            {
+                id: 'ex-18',
+                name: 'Sistine Chapel (The Creation of Adam)',
+                tag: 'Vatican Museums • Vatican City',
+                imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5AC4zZPu_JiRJhp8f4r07WzrdZMEsAeIF3UY_pYmC3DJMjpFPFKNB6ber&s=10'
+            },
+            {
+                id: 'ex-19',
+                name: 'Gold Brick',
+                tag: 'Gold Museum • New Taipei City, Taiwan',
+                imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ_dNS8TnqSAc4wqZbCnn1uxO5wrX_7wUmvP33WHzKQBsQ1Q1E9TZN8TIap&s=10'
+            },
+            {
+                id: 'ex-20',
+                name: 'Largest Violin Collection',
+                tag: 'Chimei Museum • Tainan, Taiwan',
+                imageUrl: 'https://media.cnn.com/api/v1/images/stellar/prod/181001185009-chimei-museum-taiwan-musical-instruments-the-violin-exhibit-room.jpg?q=w_1600,h_900,x_0,y_0,c_fill'
+            },
+            {
+                id: 'ex-21',
+                name: 'Giant Kelp',
+                tag: 'Marine Biology Museum • Pingtung, Taiwan',
+                imageUrl: 'https://ak-d.tripcdn.com/images/1mi3h224x9avurwo3728B.jpg?proc=resize%2Fm_z%2Cw_375%2Ch_0%3Bformat%2Ff_webp%2C9C2E'
+            }
+        ];
+
+        // The 9 Museums printed on the Student Bingo Cards
+        const STUDENT_MUSEUMS = [
+            {
+                name: 'National Palace Museum',
+                city: 'Taipei, Taiwan',
+                imageUrl: 'https://daniellacnunez-collab.github.io/museums/national%20palace%20museum.JPG'
+            },
+            {
+                name: 'Chimei Museum',
+                city: 'Tainan, Taiwan',
+                imageUrl: 'https://daniellacnunez-collab.github.io/museums/chimei%20museum.JPG'
+            },
+            {
+                name: 'Gold Museum',
+                city: 'New Taipei City, Taiwan',
+                imageUrl: 'https://daniellacnunez-collab.github.io/museums/gold%20museum.JPG'
+            },
+            {
+                name: 'Marine Biology Museum',
+                city: 'Pingtung, Taiwan',
+                imageUrl: 'https://daniellacnunez-collab.github.io/museums/marine%20biology%20museum.JPG'
+            },
+            {
+                name: 'British Museum',
+                city: 'London, UK',
+                imageUrl: 'https://daniellacnunez-collab.github.io/museums/british%20museum.JPG'
+            },
+            {
+                name: 'Louvre Museum',
+                city: 'Paris, France',
+                imageUrl: 'https://daniellacnunez-collab.github.io/museums/louvre%20museum.JPG'
+            },
+            {
+                name: 'Egyptian Museum',
+                city: 'Cairo / Giza, Egypt',
+                imageUrl: 'https://daniellacnunez-collab.github.io/museums/egyptian%20museum.JPG'
+            },
+            {
+                name: 'Vatican Museums',
+                city: 'Vatican City',
+                imageUrl: 'https://daniellacnunez-collab.github.io/museums/vatican%20museums.JPG'
+            },
+            {
+                name: 'The Met',
+                city: 'New York, USA',
+                imageUrl: 'https://daniellacnunez-collab.github.io/museums/the%20met.JPG'
+            }
+        ];
+
+        const FREE_EXHIBIT_SQUARE = {
+            name: 'FREE EXHIBIT',
+            city: 'Bonus Wildcard Space',
+            isFree: true
+        };
+
+        const BALL_COLORS = [
+            '#d97706', // Amber Gold
+            '#059669', // Jade Emerald
+            '#e11d48', // Imperial Crimson
+            '#0284c7', // Celadon Blue
+            '#7c3aed', // Royal Purple
+            '#ea580c'  // Terracotta Orange
+        ];
+
+        // Application State
+        let exhibits = [];
+        let remainingPool = [];
+        let calledHistory = [];
+        let isDrawing = false;
+        let soundEnabled = true;
+        let audioCtx = null;
+        let historyGridView = false;
+
+        // Initialize on Window Load
+        window.onload = function() {
+            loadSavedExhibits();
+            resetRoundState(false);
+
+            // Allow Spacebar shortcut to draw next exhibit when no modal is open
+            document.addEventListener('keydown', function(e) {
+                if (e.code === 'Space' && !isAnyModalOpen() && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'BUTTON') {
+                    e.preventDefault();
+                    drawNextExhibit();
+                }
+            });
+        };
+
+        function isAnyModalOpen() {
+            return !document.getElementById('editModal').classList.contains('hidden') ||
+                   !document.getElementById('resetModal').classList.contains('hidden') ||
+                   !document.getElementById('printCardsModal').classList.contains('hidden');
+        }
+
+        /**
+         * Load exhibits from localStorage (v2 key for the 18 world exhibits), otherwise use defaults
+         */
+        function loadSavedExhibits() {
+            try {
+                const saved = localStorage.getItem('museum_bingo_exhibits_v6');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        exhibits = parsed;
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.warn('Could not load saved exhibits:', err);
+            }
+            exhibits = JSON.parse(JSON.stringify(DEFAULT_EXHIBITS));
+        }
+
+        function saveExhibitsToStorage() {
+            try {
+                localStorage.setItem('museum_bingo_exhibits_v6', JSON.stringify(exhibits));
+            } catch (err) {
+                showToast('Note: Changes saved for this active session.');
+            }
+        }
+
+        /**
+         * Web Audio API Sound Synthesizer (Zero external audio files needed)
+         */
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTumbleTick() {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(180 + Math.random() * 140, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.06);
+        }
+
+        function playRevealChime() {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6 bright museum chime
+            notes.forEach((freq, idx) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.07);
+                gain.gain.setValueAtTime(0.14, audioCtx.currentTime + idx * 0.07);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.07 + 0.45);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + idx * 0.07);
+                osc.stop(audioCtx.currentTime + idx * 0.07 + 0.45);
+            });
+        }
+
+        function playBingoFanfare() {
+            if (!soundEnabled) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const chord = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+            chord.forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.06);
+                gain.gain.setValueAtTime(0.15, audioCtx.currentTime + i * 0.06);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.06 + 0.8);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + i * 0.06);
+                osc.stop(audioCtx.currentTime + i * 0.06 + 0.8);
+            });
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+            document.getElementById('soundLabel').textContent = soundEnabled ? 'Sound On' : 'Muted';
+            if (soundEnabled) playTumbleTick();
+        }
+
+        /**
+         * Core Bingo Draw Mechanic
+         */
+        function drawNextExhibit() {
+            if (isDrawing) return;
+
+            if (remainingPool.length === 0) {
+                showToast('All exhibits have been drawn! Click Reset to play again.');
+                return;
+            }
+
+            isDrawing = true;
+            const drawBtn = document.getElementById('drawBtn');
+            const drum = document.getElementById('bingoDrum');
+
+            drawBtn.disabled = true;
+            drawBtn.classList.add('opacity-75', 'cursor-not-allowed');
+            drum.classList.add('drum-spinning');
+
+            // Rapid tumbling sound ticks during spin
+            let ticks = 0;
+            const tickInterval = setInterval(() => {
+                playTumbleTick();
+                ticks++;
+                if (ticks >= 8) clearInterval(tickInterval);
+            }, 95);
+
+            // Pick a random exhibit from remaining pool after tumble duration
+            setTimeout(() => {
+                drum.classList.remove('drum-spinning');
+
+                const randomIndex = Math.floor(Math.random() * remainingPool.length);
+                const selectedExhibit = remainingPool.splice(randomIndex, 1)[0];
+                const ballNumber = calledHistory.length + 1;
+                const ballColor = BALL_COLORS[(ballNumber - 1) % BALL_COLORS.length];
+
+                const drawnRecord = {
+                    ...selectedExhibit,
+                    ballNumber,
+                    ballColor
+                };
+
+                calledHistory.unshift(drawnRecord);
+                renderActiveShowcase(drawnRecord);
+                renderCalledHistory();
+                updateCounters();
+                playRevealChime();
+
+                isDrawing = false;
+                if (remainingPool.length > 0) {
+                    drawBtn.disabled = false;
+                    drawBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+                    document.getElementById('drawBtnText').textContent = 'Draw Next Exhibit';
+                } else {
+                    document.getElementById('drawBtnText').textContent = 'All Exhibits Drawn';
+                }
+            }, 850);
+        }
+
+        /**
+         * Render the large projector showcase card for the newly drawn exhibit
+         */
+        function renderActiveShowcase(item) {
+            document.getElementById('emptyStagePrompt').classList.add('hidden');
+            const card = document.getElementById('activeExhibitCard');
+            card.classList.remove('hidden');
+
+            // Re-trigger pop-out animation cleanly
+            card.classList.remove('animate-ball-reveal');
+            void card.offsetWidth; // Force reflow
+            card.classList.add('animate-ball-reveal');
+
+            // Set Ball Badge Number & Color
+            const badge = document.getElementById('drawnBallBadge');
+            badge.style.setProperty('--ball-color', item.ballColor);
+            document.getElementById('drawnBallNumber').textContent = `#${item.ballNumber}`;
+
+            // Set Tag & Title
+            const tagEl = document.getElementById('activeExhibitTag');
+            if (item.tag && item.tag.trim() !== '') {
+                tagEl.textContent = item.tag;
+                tagEl.classList.remove('hidden');
+            } else {
+                tagEl.classList.add('hidden');
+            }
+
+            document.getElementById('activeExhibitName').textContent = item.name;
+
+            // Set Image or Fallback Museum Frame
+            const imgEl = document.getElementById('activeExhibitImg');
+            const svgContainer = document.getElementById('activeExhibitSvg');
+
+            if (item.imageUrl && item.imageUrl.trim() !== '') {
+                imgEl.src = item.imageUrl;
+                imgEl.alt = item.name;
+                imgEl.classList.remove('hidden');
+                svgContainer.classList.add('hidden');
+            } else {
+                imgEl.removeAttribute('src');
+                imgEl.classList.add('hidden');
+                svgContainer.classList.remove('hidden');
+                svgContainer.innerHTML = getFallbackPlaqueHtml(item.name);
+            }
+        }
+
+        /**
+         * Graceful fallback if an external image fails to load due to network/hotlink block
+         */
+        function handleMainImageError() {
+            const imgEl = document.getElementById('activeExhibitImg');
+            const svgContainer = document.getElementById('activeExhibitSvg');
+            if (!imgEl || !svgContainer || !imgEl.getAttribute('src')) return;
+            const currentTitle = document.getElementById('activeExhibitName').textContent;
+            imgEl.classList.add('hidden');
+            svgContainer.classList.remove('hidden');
+            svgContainer.innerHTML = getFallbackPlaqueHtml(currentTitle);
+        }
+
+        function getFallbackPlaqueHtml(title) {
+            return `
+                <div class="w-full h-full flex flex-col items-center justify-center bg-slate-900 border-2 border-amber-500/30 rounded-xl p-6 text-center">
+                    <div class="w-16 h-16 rounded-full bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-3xl mb-3">
+                        🏛️
+                    </div>
+                    <p class="font-serif text-lg sm:text-xl font-bold text-amber-300">${escapeHtml(title)}</p>
+                    <p class="text-xs text-slate-400 mt-1">Museum Exhibit Artifact</p>
+                </div>
+            `;
+        }
+
+        function toggleHistoryView() {
+            historyGridView = !historyGridView;
+            const btn = document.getElementById('historyViewToggle');
+            btn.textContent = historyGridView ? '☰ List' : '⊞ Grid';
+            renderCalledHistory();
+        }
+
+        /**
+         * Render the Called Exhibits History Sidebar (List or Compact Grid view)
+         */
+        function renderCalledHistory() {
+            const listEl = document.getElementById('calledHistoryList');
+            const badgeCount = document.getElementById('calledBadgeCount');
+            badgeCount.textContent = `${calledHistory.length} / ${exhibits.length}`;
+
+            if (calledHistory.length === 0) {
+                listEl.className = 'flex-1 overflow-y-auto space-y-2.5 pr-1';
+                listEl.innerHTML = `
+                    <div id="emptyHistoryMsg" class="h-full min-h-[200px] flex flex-col items-center justify-center text-center text-slate-500 p-4">
+                        <span class="text-3xl mb-2 opacity-60">🎱</span>
+                        <p class="text-sm">No exhibits drawn yet.<br>Drawn items will appear here in order.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (historyGridView) {
+                listEl.className = 'flex-1 overflow-y-auto grid grid-cols-2 gap-2.5 pr-1 content-start';
+                listEl.innerHTML = calledHistory.map((item, idx) => {
+                    const isLatest = idx === 0;
+                    return `
+                        <div class="p-2 rounded-2xl border flex flex-col items-center text-center relative ${isLatest ? 'bg-amber-500/15 border-amber-400/70' : 'bg-slate-800/70 border-slate-700/70'}">
+                            <div style="background-color: ${item.ballColor}" class="w-6 h-6 rounded-full flex items-center justify-center text-white font-extrabold text-[11px] shadow absolute top-1.5 left-1.5 z-10">
+                                ${item.ballNumber}
+                            </div>
+                            <div class="w-full h-20 rounded-xl overflow-hidden bg-slate-950 border border-slate-700 mb-1.5 flex items-center justify-center">
+                                <img src="${item.imageUrl}" alt="${escapeHtml(item.name)}"
+                                    onerror="this.outerHTML='<div class=\\'text-2xl\\'>🏛️</div>'"
+                                    class="w-full h-full object-contain">
+                            </div>
+                            <p class="font-bold text-xs text-slate-100 leading-tight line-clamp-2" title="${escapeHtml(item.name)}">
+                                ${escapeHtml(item.name)}
+                            </p>
+                        </div>
+                    `;
+                }).join('');
+                return;
+            }
+
+            listEl.className = 'flex-1 overflow-y-auto space-y-2.5 pr-1';
+            listEl.innerHTML = calledHistory.map((item, idx) => {
+                const isLatest = idx === 0;
+                const thumbHtml = item.imageUrl
+                    ? `<img src="${item.imageUrl}" alt="${escapeHtml(item.name)}" onerror="this.outerHTML='<div class=\\'w-full h-full flex items-center justify-center text-lg\\'>🏛️</div>'" class="w-full h-full object-cover">`
+                    : `<div class="w-full h-full flex items-center justify-center bg-slate-950 text-lg">🏛️</div>`;
+
+                return `
+                    <div class="flex items-center gap-3 p-2.5 rounded-2xl border transition ${isLatest ? 'bg-amber-500/15 border-amber-400/60 shadow-md' : 'bg-slate-800/70 border-slate-700/70'}">
+                        <!-- Ball Number Pill -->
+                        <div style="background-color: ${item.ballColor}" class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-white font-extrabold text-xs shadow">
+                            ${item.ballNumber}
+                        </div>
+                        <!-- Thumbnail -->
+                        <div class="w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-slate-600 bg-slate-900">
+                            ${thumbHtml}
+                        </div>
+                        <!-- Exhibit Name -->
+                        <div class="min-w-0 flex-1">
+                            <p class="font-bold text-sm sm:text-base text-slate-100 leading-snug truncate" title="${escapeHtml(item.name)}">
+                                ${escapeHtml(item.name)}
+                            </p>
+                            ${item.tag ? `<p class="text-[11px] text-slate-400 truncate">${escapeHtml(item.tag)}</p>` : ''}
+                        </div>
+                        ${isLatest ? '<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 shrink-0">Latest</span>' : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateCounters() {
+            document.getElementById('remainingCount').textContent = remainingPool.length;
+            document.getElementById('totalCount').textContent = exhibits.length;
+            document.getElementById('resetModalCount').textContent = exhibits.length;
+            document.getElementById('calledBadgeCount').textContent = `${calledHistory.length} / ${exhibits.length}`;
+        }
+
+        /**
+         * Reset Round Logic & Modals
+         */
+        function confirmResetModal() {
+            document.getElementById('resetModalCount').textContent = exhibits.length;
+            document.getElementById('resetModal').classList.remove('hidden');
+            document.getElementById('resetModal').classList.add('flex');
+        }
+
+        function closeResetModal() {
+            document.getElementById('resetModal').classList.add('hidden');
+            document.getElementById('resetModal').classList.remove('flex');
+        }
+
+        function executeResetGame() {
+            closeResetModal();
+            resetRoundState(true);
+        }
+
+        function resetRoundState(notify = true) {
+            remainingPool = [...exhibits];
+            calledHistory = [];
+            isDrawing = false;
+
+            document.getElementById('emptyStagePrompt').classList.remove('hidden');
+            document.getElementById('activeExhibitCard').classList.add('hidden');
+
+            const drawBtn = document.getElementById('drawBtn');
+            drawBtn.disabled = remainingPool.length === 0;
+            drawBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+            document.getElementById('drawBtnText').textContent = 'Draw Next Exhibit';
+
+            renderCalledHistory();
+            updateCounters();
+            if (notify) showToast('Drum reset! All exhibits are back inside.');
+        }
+
+        /**
+         * Edit Exhibits & Upload Photos Modal Management
+         */
+        function openEditModal() {
+            renderModalExhibitList();
+            document.getElementById('editModal').classList.remove('hidden');
+            document.getElementById('editModal').classList.add('flex');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.add('hidden');
+            document.getElementById('editModal').classList.remove('flex');
+            // Sync remaining pool with any newly added/removed exhibits while preserving already-called items
+            const calledIds = new Set(calledHistory.map(c => c.id));
+            remainingPool = exhibits.filter(ex => !calledIds.has(ex.id));
+            updateCounters();
+            const drawBtn = document.getElementById('drawBtn');
+            if (remainingPool.length > 0) {
+                drawBtn.disabled = false;
+                drawBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+                document.getElementById('drawBtnText').textContent = 'Draw Next Exhibit';
+            }
+        }
+
+        function previewNewFileName(input) {
+            if (input.files && input.files[0]) {
+                showToast(`Selected file: ${input.files[0].name}`);
+            }
+        }
+
+        function handleAddExhibit(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('newExhibitName');
+            const tagInput = document.getElementById('newExhibitTag');
+            const urlInput = document.getElementById('newExhibitUrl');
+            const fileInput = document.getElementById('newExhibitFile');
+
+            const name = nameInput.value.trim();
+            const tag = tagInput.value.trim();
+            const typedUrl = urlInput.value.trim();
+            if (!name) return;
+
+            const finalizeAdd = (imageUrl) => {
+                const newItem = {
+                    id: 'ex-' + Date.now(),
+                    name,
+                    tag,
+                    imageUrl: imageUrl || ''
+                };
+                exhibits.push(newItem);
+                saveExhibitsToStorage();
+                renderModalExhibitList();
+
+                nameInput.value = '';
+                tagInput.value = '';
+                urlInput.value = '';
+                fileInput.value = '';
+                showToast(`Added "${name}" to the Bingo drum!`);
+            };
+
+            if (fileInput.files && fileInput.files[0]) {
+                resizeImageToDataUrl(fileInput.files[0], (dataUrl) => finalizeAdd(dataUrl));
+            } else {
+                finalizeAdd(typedUrl);
+            }
+        }
+
+        function renderModalExhibitList() {
+            const container = document.getElementById('modalExhibitList');
+            if (exhibits.length === 0) {
+                container.innerHTML = `<p class="col-span-2 text-center text-slate-400 py-8">No exhibits in your list. Add one above or restore defaults!</p>`;
+                return;
+            }
+
+            container.innerHTML = exhibits.map((item, index) => {
+                const previewHtml = item.imageUrl
+                    ? `<img src="${item.imageUrl}" onerror="this.outerHTML='<div class=\\'w-full h-full flex items-center justify-center text-2xl\\'>🏛️</div>'" class="w-full h-full object-cover">`
+                    : `<div class="w-full h-full flex items-center justify-center bg-slate-950 text-2xl">🏛️</div>`;
+
+                return `
+                    <div class="flex items-start gap-3 bg-slate-800/80 border border-slate-700 p-3 rounded-2xl">
+                        <div class="w-16 h-16 rounded-xl overflow-hidden bg-slate-950 border border-slate-600 shrink-0 mt-1">
+                            ${previewHtml}
+                        </div>
+                        <div class="flex-1 min-w-0 space-y-1.5">
+                            <input type="text" value="${escapeHtml(item.name)}" placeholder="Exhibit Name"
+                                onchange="updateExhibitField(${index}, 'name', this.value)"
+                                class="w-full px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-white font-semibold text-sm focus:border-amber-400 focus:outline-none">
+                            <input type="text" value="${escapeHtml(item.tag || '')}" placeholder="Museum / Subtitle"
+                                onchange="updateExhibitField(${index}, 'tag', this.value)"
+                                class="w-full px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-300 text-xs focus:border-amber-400 focus:outline-none">
+                            <div class="flex items-center gap-1.5">
+                                <input type="url" value="${escapeHtml(item.imageUrl || '')}" placeholder="Paste Image URL..."
+                                    onchange="updateExhibitImageUrl(${index}, this.value)"
+                                    class="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-slate-400 text-xs focus:border-amber-400 focus:outline-none">
+                                <label title="Upload Photo" class="cursor-pointer text-xs px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-amber-300 font-medium shrink-0">
+                                    📷
+                                    <input type="file" accept="image/*" class="hidden" onchange="uploadPhotoForExisting(${index}, this)">
+                                </label>
+                            </div>
+                        </div>
+                        <button onclick="deleteExhibit(${index})" title="Remove exhibit"
+                            class="p-2 rounded-xl bg-rose-950/60 hover:bg-rose-800 text-rose-300 hover:text-white transition shrink-0">
+                            🗑️
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateExhibitField(index, field, value) {
+            if (exhibits[index]) {
+                exhibits[index][field] = value.trim();
+                saveExhibitsToStorage();
+            }
+        }
+
+        function updateExhibitImageUrl(index, url) {
+            if (exhibits[index]) {
+                exhibits[index].imageUrl = url.trim();
+                saveExhibitsToStorage();
+                renderModalExhibitList();
+            }
+        }
+
+        function uploadPhotoForExisting(index, input) {
+            if (input.files && input.files[0]) {
+                resizeImageToDataUrl(input.files[0], (dataUrl) => {
+                    exhibits[index].imageUrl = dataUrl;
+                    saveExhibitsToStorage();
+                    renderModalExhibitList();
+                    showToast(`Updated photo for "${exhibits[index].name}"`);
+                });
+            }
+        }
+
+        function deleteExhibit(index) {
+            const removed = exhibits.splice(index, 1)[0];
+            saveExhibitsToStorage();
+            renderModalExhibitList();
+            showToast(`Removed "${removed.name}"`);
+        }
+
+        function restoreDefaultExhibits() {
+            exhibits = JSON.parse(JSON.stringify(DEFAULT_EXHIBITS));
+            saveExhibitsToStorage();
+            renderModalExhibitList();
+            resetRoundState(false);
+            showToast('Restored all 21 default world museum exhibits!');
+        }
+
+        /**
+         * Student Printable Bingo Cards Generator
+         */
+        let generatedStudentCards = [];
+
+        function openPrintCardsModal() {
+            generateStudentCardsPreview();
+            document.getElementById('printCardsModal').classList.remove('hidden');
+            document.getElementById('printCardsModal').classList.add('flex');
+        }
+
+        function closePrintCardsModal() {
+            document.getElementById('printCardsModal').classList.add('hidden');
+            document.getElementById('printCardsModal').classList.remove('flex');
+        }
+
+        function generateStudentCardsPreview() {
+            const cardCount = parseInt(document.getElementById('cardSheetCount').value, 10);
+            const container = document.getElementById('studentCardsPreviewContainer');
+
+            generatedStudentCards = [];
+            const seenSignatures = new Set();
+
+            for (let c = 0; c < cardCount; c++) {
+                let nineSquares = [];
+                let signature = '';
+
+                // Ensure every generated card (even up to 100 cards) has a unique layout, 0 or 1 FREE EXHIBIT space (at most one), and distinct museums
+                for (let uniqueTry = 0; uniqueTry < 60; uniqueTry++) {
+                    const freeCount = Math.random() < 0.5 ? 0 : 1;
+                    const museumSlots = 9 - freeCount; // 9 or 8 distinct museums from the 9-museum pool
+                    const pickedMuseums = [...STUDENT_MUSEUMS].sort(() => Math.random() - 0.5).slice(0, museumSlots);
+                    const freeSpaces = Array.from({ length: freeCount }, () => ({ ...FREE_EXHIBIT_SQUARE }));
+
+                    nineSquares = [...pickedMuseums, ...freeSpaces].sort(() => Math.random() - 0.5);
+                    signature = nineSquares.map(m => m.name).join('|');
+                    if (!seenSignatures.has(signature)) {
+                        seenSignatures.add(signature);
+                        break;
+                    }
+                }
+
+                generatedStudentCards.push({
+                    cardNumber: c + 1,
+                    squares: nineSquares
+                });
+            }
+
+            container.innerHTML = generatedStudentCards.map(card => `
+                <div class="bg-white text-slate-900 rounded-2xl p-4 shadow-lg border-2 border-slate-300">
+                    <div class="flex items-center justify-between border-b-2 border-slate-800 pb-2 mb-3">
+                        <div>
+                            <h4 class="font-serif font-extrabold text-base text-slate-900">🏛️ MUSEUM BINGO</h4>
+                            <p class="text-[11px] text-slate-600">Circle the museum where each exhibit belongs!</p>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-slate-900 text-amber-400 font-bold text-xs">
+                            Card #${card.cardNumber}
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        ${card.squares.map(sq => sq.isFree ? `
+                            <div class="border-2 border-amber-500 bg-amber-50 rounded-xl p-1.5 flex flex-col items-center justify-center text-center min-h-[104px]">
+                                <span class="text-2xl mb-1">⭐</span>
+                                <p class="font-extrabold text-[11px] text-amber-900 leading-tight uppercase">FREE EXHIBIT</p>
+                                <p class="text-[9px] text-amber-700 leading-tight mt-0.5">Bonus Space</p>
+                            </div>
+                        ` : `
+                            <div class="border border-slate-300 bg-slate-50 rounded-xl p-1.5 flex flex-col items-center justify-between text-center min-h-[104px]">
+                                <div class="w-full h-12 rounded-lg overflow-hidden bg-slate-200 mb-1 flex items-center justify-center">
+                                    <img src="${sq.imageUrl}" alt="${escapeHtml(sq.name)}"
+                                        onerror="this.outerHTML='<span class=\\'text-lg\\'>🏛️</span>'"
+                                        class="w-full h-full object-cover">
+                                </div>
+                                <p class="font-bold text-[11px] text-slate-900 leading-tight">${escapeHtml(sq.name)}</p>
+                                <p class="text-[9px] text-slate-500 leading-tight">${escapeHtml(sq.city)}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function printStudentCardsWindow() {
+            if (!generatedStudentCards || generatedStudentCards.length === 0) {
+                generateStudentCardsPreview();
+            }
+
+            const printWin = window.open('', '_blank', 'width=1000,height=800');
+            if (!printWin) {
+                showToast('Please allow pop-ups in your browser to print the Bingo cards.');
+                return;
+            }
+
+            const cardsHtml = generatedStudentCards.map(card => `
+                <div class="bingo-card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">🏛️ MUSEUM BINGO</div>
+                            <div class="card-sub">Circle the matching museum when an exhibit is called</div>
+                        </div>
+                        <div class="card-num">Card #${card.cardNumber}</div>
+                    </div>
+                    <div class="card-grid">
+                        ${card.squares.map(sq => sq.isFree ? `
+                            <div class="cell free-cell">
+                                <div class="free-star">⭐</div>
+                                <div class="cell-name">FREE EXHIBIT</div>
+                                <div class="cell-city">Bonus Space</div>
+                            </div>
+                        ` : `
+                            <div class="cell">
+                                <img src="${sq.imageUrl}" alt="${escapeHtml(sq.name)}" onerror="this.style.display='none'">
+                                <div class="cell-name">${escapeHtml(sq.name)}</div>
+                                <div class="cell-city">${escapeHtml(sq.city)}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            printWin.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Printable Museum Bingo Cards (${generatedStudentCards.length} Cards)</title>
+                    <style>
+                        * { box-sizing: border-box; margin: 0; padding: 0; }
+                        body { font-family: Arial, Helvetica, sans-serif; background: #fff; color: #111; padding: 10mm; }
+                        .sheet {
+                            display: grid;
+                            grid-template-columns: repeat(2, 1fr);
+                            gap: 8mm;
+                        }
+                        .bingo-card {
+                            border: 2px solid #1e293b;
+                            border-radius: 10px;
+                            padding: 4mm;
+                            page-break-inside: avoid;
+                            break-inside: avoid;
+                            height: 130mm;
+                            display: flex;
+                            flex-direction: column;
+                            justify-content: space-between;
+                        }
+                        .card-header {
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            border-bottom: 1.5px solid #1e293b;
+                            padding-bottom: 2mm;
+                            margin-bottom: 2.5mm;
+                        }
+                        .card-title { font-weight: 800; font-size: 13pt; }
+                        .card-sub { font-size: 7.5pt; color: #475569; }
+                        .card-num {
+                            background: #1e293b;
+                            color: #fbbf24;
+                            font-weight: 700;
+                            font-size: 8.5pt;
+                            padding: 1.5mm 3mm;
+                            border-radius: 999px;
+                        }
+                        .card-grid {
+                            display: grid;
+                            grid-template-columns: repeat(3, 1fr);
+                            grid-template-rows: repeat(3, 1fr);
+                            gap: 2mm;
+                            flex: 1;
+                        }
+                        .cell {
+                            border: 1px solid #94a3b8;
+                            border-radius: 6px;
+                            padding: 1.5mm;
+                            display: flex;
+                            flex-direction: column;
+                            align-items: center;
+                            justify-content: space-between;
+                            text-align: center;
+                            overflow: hidden;
+                        }
+                        .free-cell {
+                            border: 1.5px solid #d97706;
+                            background: #fffbeb;
+                            justify-content: center;
+                        }
+                        .free-star { font-size: 18pt; margin-bottom: 1mm; }
+                        .cell img {
+                            width: 100%;
+                            height: 15mm;
+                            object-fit: cover;
+                            border-radius: 4px;
+                            margin-bottom: 1mm;
+                        }
+                        .cell-name {
+                            font-weight: 700;
+                            font-size: 8pt;
+                            line-height: 1.15;
+                        }
+                        .cell-city {
+                            font-size: 6.5pt;
+                            color: #475569;
+                            line-height: 1.1;
+                        }
+                        @media print {
+                            body { padding: 6mm; }
+                            .sheet { gap: 6mm; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="sheet">${cardsHtml}</div>
+                    <script>
+                        window.onload = function() {
+                            setTimeout(function() { window.print(); }, 400);
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWin.document.close();
+        }
+
+        /**
+         * Confetti Celebration Effect when a student gets BINGO!
+         */
+        function triggerBingoCelebration() {
+            playBingoFanfare();
+            showToast('🎉 BINGO! Check the Called Exhibits board on the right to verify!');
+
+            const canvas = document.getElementById('confettiCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#fbbf24', '#10b981', '#f43f5e', '#38bdf8', '#a855f7', '#ffffff'];
+            const pieces = Array.from({ length: 140 }, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * canvas.height * 0.4,
+                w: 8 + Math.random() * 8,
+                h: 6 + Math.random() * 6,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vy: 3 + Math.random() * 5,
+                vx: -2 + Math.random() * 4,
+                rot: Math.random() * 360,
+                vRot: -6 + Math.random() * 12
+            }));
+
+            let frames = 0;
+            function animateConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vRot;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                frames++;
+                if (frames < 160) {
+                    requestAnimationFrame(animateConfetti);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            animateConfetti();
+        }
+
+        /**
+         * Utility Functions: Image Resizing, HTML Escaping, and Toast Banner
+         */
+        function resizeImageToDataUrl(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxDim = 600;
+                    let width = img.width;
+                    let height = img.height;
+                    if (width > maxDim || height > maxDim) {
+                        if (width > height) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    callback(canvas.toDataURL('image/jpeg', 0.85));
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const banner = document.getElementById('toastBanner');
+            banner.textContent = message;
+            banner.classList.remove('opacity-0', 'translate-y-4');
+            banner.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                banner.classList.add('opacity-0', 'translate-y-4');
+                banner.classList.remove('opacity-100', 'translate-y-0');
+            }, 3200);
+        }
+    </script>
+</body>
+</html>
