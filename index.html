@@ -516,7 +516,7 @@
                 id: 'ex-4',
                 name: 'Mona Lisa',
                 tag: 'Louvre Museum • Paris, France',
-                imageUrl: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT56sK4UHcJ2hfLItT2EAFsu4qrin3fozVMP5v8iDqQkhQw1NtKAqUlwcC&s=10'
+                imageUrl: 'https://cdn.britannica.com/87/2087-050-8B2A01CD/Mona-Lisa-oil-wood-panel-Leonardo-da.jpg'
             },
             {
                 id: 'ex-5',
@@ -789,7 +789,7 @@
          */
         function loadSavedExhibits() {
             try {
-                const saved = localStorage.getItem('museum_bingo_exhibits_v8');
+                const saved = localStorage.getItem('museum_bingo_exhibits_v9');
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     if (Array.isArray(parsed) && parsed.length > 0) {
@@ -805,7 +805,7 @@
 
         function saveExhibitsToStorage() {
             try {
-                localStorage.setItem('museum_bingo_exhibits_v8', JSON.stringify(exhibits));
+                localStorage.setItem('museum_bingo_exhibits_v9', JSON.stringify(exhibits));
             } catch (err) {
                 showToast('Note: Changes saved for this active session.');
             }
