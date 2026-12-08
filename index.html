@@ -223,6 +223,13 @@
                 <span>BINGO!</span>
             </button>
 
+            <!-- Fullscreen Toggle Button -->
+            <button id="fullscreenToggleBtn" onclick="toggleFullscreen()" title="Toggle Fullscreen (Shortcut: F)"
+                class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-amber-300 transition flex items-center gap-1.5 text-sm font-semibold">
+                <span id="fullscreenIcon">⛶</span>
+                <span class="hidden xl:inline" id="fullscreenLabel">Fullscreen</span>
+            </button>
+
             <!-- Reset Game Button -->
             <button onclick="confirmResetModal()" title="Put all balls back in the drum"
                 class="px-3.5 py-2.5 rounded-xl bg-rose-950/70 hover:bg-rose-900/80 border border-rose-700/50 text-rose-300 hover:text-white transition text-sm font-semibold">
@@ -234,8 +241,8 @@
     <!-- Main Projector Stage: Left/Center Drum + Showcase Card, Right History Board -->
     <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
-        <!-- LEFT & CENTER STAGE (8 Columns on Desktop) -->
-        <section class="lg:col-span-8 flex flex-col justify-between bg-slate-900/70 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-2xl relative overflow-hidden">
+        <!-- LEFT & CENTER STAGE (9 Columns on Desktop) -->
+        <section class="lg:col-span-9 flex flex-col justify-between bg-slate-900/70 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-2xl relative overflow-hidden">
             <!-- Subtle decorative museum corner accents -->
             <div class="absolute top-0 left-0 w-24 h-24 border-t-2 border-l-2 border-amber-500/20 rounded-tl-3xl pointer-events-none"></div>
             <div class="absolute bottom-0 right-0 w-24 h-24 border-b-2 border-r-2 border-amber-500/20 rounded-br-3xl pointer-events-none"></div>
@@ -276,10 +283,10 @@
                 </div>
 
                 <!-- Right Side of Stage: Drawn Ball & Giant Classroom Exhibit Display Card -->
-                <div id="showcaseArea" class="flex-1 w-full max-w-xl flex flex-col items-center justify-center">
+                <div id="showcaseArea" class="flex-1 w-full max-w-3xl flex flex-col items-center justify-center">
                     
                     <!-- Initial Empty / Ready State -->
-                    <div id="emptyStagePrompt" class="w-full bg-slate-800/60 border-2 border-dashed border-slate-700 rounded-3xl p-8 sm:p-10 text-center flex flex-col items-center justify-center min-h-[360px]">
+                    <div id="emptyStagePrompt" class="w-full bg-slate-800/60 border-2 border-dashed border-slate-700 rounded-3xl p-8 sm:p-10 text-center flex flex-col items-center justify-center min-h-[440px]">
                         <div class="w-20 h-20 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-4xl mb-4">
                             ✨
                         </div>
@@ -292,7 +299,7 @@
                     </div>
 
                     <!-- Active Drawn Exhibit Card (Hidden until first draw) -->
-                    <div id="activeExhibitCard" class="hidden w-full bg-museum-cream text-slate-900 rounded-3xl p-5 sm:p-7 shadow-2xl border-4 border-amber-500 relative">
+                    <div id="activeExhibitCard" class="hidden w-full bg-museum-cream text-slate-900 rounded-3xl p-5 sm:p-6 shadow-2xl border-4 border-amber-500 relative">
                         
                         <!-- Floating Bingo Ball Badge on Top-Left Corner -->
                         <div id="drawnBallBadge" style="--ball-color: #d97706;"
@@ -303,19 +310,19 @@
 
                         <!-- Category / Museum Origin Pill -->
                         <div class="flex justify-end mb-3">
-                            <span id="activeExhibitTag" class="px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-bold uppercase tracking-wider">
+                            <span id="activeExhibitTag" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-bold tracking-wide">
                                 National Palace Museum
                             </span>
                         </div>
 
                         <!-- Large High-Visibility Exhibit Picture Frame -->
-                        <div class="w-full aspect-[4/3] max-h-[310px] sm:max-h-[340px] bg-slate-900 rounded-2xl overflow-hidden border-2 border-slate-200 shadow-inner flex items-center justify-center relative">
+                        <div class="w-full h-[340px] sm:h-[430px] lg:h-[480px] bg-slate-900 rounded-2xl overflow-hidden border-2 border-slate-200 shadow-inner flex items-center justify-center relative">
                             <img id="activeExhibitImg" alt="Exhibit Picture" onerror="handleMainImageError()" class="w-full h-full object-contain bg-slate-900 hidden">
                             <div id="activeExhibitSvg" class="w-full h-full flex items-center justify-center p-4"></div>
                         </div>
 
                         <!-- Giant Classroom-Readable Exhibit Name -->
-                        <div class="mt-5 text-center">
+                        <div class="mt-4 text-center">
                             <h2 id="activeExhibitName" class="font-serif text-2xl sm:text-4xl md:text-[42px] font-extrabold text-slate-900 leading-tight tracking-tight">
                                 Jadeite Cabbage
                             </h2>
@@ -326,31 +333,31 @@
             </div>
         </section>
 
-        <!-- RIGHT SIDEBAR: CALLED EXHIBITS HISTORY BOARD (4 Columns on Desktop) -->
-        <aside class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 flex flex-col shadow-xl max-h-[82vh]">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-3.5 mb-4">
-                <div>
-                    <h2 class="font-serif text-xl font-bold text-amber-400 flex items-center gap-2">
+        <!-- RIGHT SIDEBAR: CALLED EXHIBITS HISTORY BOARD (3 Columns on Desktop, Compact Sizing) -->
+        <aside class="lg:col-span-3 bg-slate-900/90 border border-slate-800 rounded-3xl p-4 flex flex-col shadow-xl max-h-[82vh]">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-3 gap-2">
+                <div class="min-w-0">
+                    <h2 class="font-serif text-base font-bold text-amber-400 flex items-center gap-1.5 truncate">
                         <span>📋</span> Called Exhibits
                     </h2>
-                    <p class="text-xs text-slate-400">Verify student Bingo cards here</p>
+                    <p class="text-[11px] text-slate-400 truncate">Verify student cards</p>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-1.5 shrink-0">
                     <button id="historyViewToggle" onclick="toggleHistoryView()" title="Switch between List and Grid view"
-                        class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-semibold">
+                        class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-[11px] font-semibold">
                         ⊞ Grid
                     </button>
-                    <span id="calledBadgeCount" class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 font-bold text-sm border border-amber-500/30">
+                    <span id="calledBadgeCount" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold text-xs border border-amber-500/30">
                         0 / 21
                     </span>
                 </div>
             </div>
 
             <!-- Scrollable List of Called Balls -->
-            <div id="calledHistoryList" class="flex-1 overflow-y-auto space-y-2.5 pr-1">
-                <div id="emptyHistoryMsg" class="h-full min-h-[200px] flex flex-col items-center justify-center text-center text-slate-500 p-4">
-                    <span class="text-3xl mb-2 opacity-60">🎱</span>
-                    <p class="text-sm">No exhibits drawn yet.<br>Drawn items will appear here in order.</p>
+            <div id="calledHistoryList" class="flex-1 overflow-y-auto space-y-2 pr-1">
+                <div id="emptyHistoryMsg" class="h-full min-h-[180px] flex flex-col items-center justify-center text-center text-slate-500 p-4">
+                    <span class="text-2xl mb-2 opacity-60">🎱</span>
+                    <p class="text-xs">No exhibits drawn yet.<br>Drawn items will appear here in order.</p>
                 </div>
             </div>
         </aside>
@@ -615,51 +622,84 @@
             }
         ];
 
+        const COUNTRY_FLAGS = {
+            Taiwan: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Flag_of_the_Republic_of_China.svg/1280px-Flag_of_the_Republic_of_China.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail',
+            France: 'https://cdn11.bigcommerce.com/s-w6fxwapwzi/images/stencil/original/products/2521/5329/2x3-france-flag-image__12047.1582735692.jpg?c=1',
+            UK: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRqh6V4ckwkajcrItKhHeGG3LyFjhH2fOuQ6VHiyPSCVA&s=10',
+            USA: 'https://cdn.britannica.com/33/4833-050-F6E415FE/Flag-United-States-of-America.jpg',
+            Vatican: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Flag_of_Vatican_City_%282023%E2%80%93present%29.svg/1280px-Flag_of_Vatican_City_%282023%E2%80%93present%29.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail',
+            Egypt: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Flag_of_Egypt.svg/330px-Flag_of_Egypt.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail'
+        };
+
+        function getFlagUrlForLocation(text) {
+            if (!text) return '';
+            if (text.includes('Taiwan')) return COUNTRY_FLAGS.Taiwan;
+            if (text.includes('France')) return COUNTRY_FLAGS.France;
+            if (text.includes('UK')) return COUNTRY_FLAGS.UK;
+            if (text.includes('USA')) return COUNTRY_FLAGS.USA;
+            if (text.includes('Vatican')) return COUNTRY_FLAGS.Vatican;
+            if (text.includes('Egypt')) return COUNTRY_FLAGS.Egypt;
+            return '';
+        }
+
+        function stripEmojiFlag(text) {
+            return String(text || '').replace(/[\u{1F1E6}-\u{1F1FF}]{2}\s*/gu, '').trim();
+        }
+
         // The 9 Museums printed on the Student Bingo Cards
         const STUDENT_MUSEUMS = [
             {
                 name: 'National Palace Museum',
                 city: 'Taipei, Taiwan',
+                flagUrl: COUNTRY_FLAGS.Taiwan,
                 imageUrl: 'https://daniellacnunez-collab.github.io/museums/national%20palace%20museum.JPG'
             },
             {
                 name: 'Chimei Museum',
                 city: 'Tainan, Taiwan',
+                flagUrl: COUNTRY_FLAGS.Taiwan,
                 imageUrl: 'https://daniellacnunez-collab.github.io/museums/chimei%20museum.JPG'
             },
             {
                 name: 'Gold Museum',
                 city: 'New Taipei City, Taiwan',
+                flagUrl: COUNTRY_FLAGS.Taiwan,
                 imageUrl: 'https://daniellacnunez-collab.github.io/museums/gold%20museum.JPG'
             },
             {
                 name: 'Marine Biology Museum',
                 city: 'Pingtung, Taiwan',
+                flagUrl: COUNTRY_FLAGS.Taiwan,
                 imageUrl: 'https://daniellacnunez-collab.github.io/museums/marine%20biology%20museum.JPG'
             },
             {
                 name: 'British Museum',
                 city: 'London, UK',
+                flagUrl: COUNTRY_FLAGS.UK,
                 imageUrl: 'https://daniellacnunez-collab.github.io/museums/british%20museum.JPG'
             },
             {
                 name: 'Louvre Museum',
                 city: 'Paris, France',
+                flagUrl: COUNTRY_FLAGS.France,
                 imageUrl: 'https://daniellacnunez-collab.github.io/museums/louvre%20museum.JPG'
             },
             {
                 name: 'Egyptian Museum',
                 city: 'Cairo / Giza, Egypt',
+                flagUrl: COUNTRY_FLAGS.Egypt,
                 imageUrl: 'https://daniellacnunez-collab.github.io/museums/egyptian%20museum.JPG'
             },
             {
                 name: 'Vatican Museums',
                 city: 'Vatican City',
+                flagUrl: COUNTRY_FLAGS.Vatican,
                 imageUrl: 'https://daniellacnunez-collab.github.io/museums/vatican%20museums.JPG'
             },
             {
                 name: 'The Met',
                 city: 'New York, USA',
+                flagUrl: COUNTRY_FLAGS.USA,
                 imageUrl: 'https://daniellacnunez-collab.github.io/museums/the%20met.JPG'
             }
         ];
@@ -687,14 +727,56 @@
             loadSavedExhibits();
             resetRoundState(false);
 
-            // Allow Spacebar shortcut to draw next exhibit when no modal is open
+            // Sync fullscreen button label when user enters/exits fullscreen (e.g., via Esc)
+            document.addEventListener('fullscreenchange', updateFullscreenButtonUI);
+            document.addEventListener('webkitfullscreenchange', updateFullscreenButtonUI);
+
+            // Allow Spacebar shortcut to draw next exhibit and F key to toggle fullscreen
             document.addEventListener('keydown', function(e) {
-                if (e.code === 'Space' && !isAnyModalOpen() && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'BUTTON') {
+                if (isAnyModalOpen() || document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT') {
+                    return;
+                }
+                if (e.code === 'Space' && document.activeElement.tagName !== 'BUTTON') {
                     e.preventDefault();
                     drawNextExhibit();
+                } else if (e.key === 'f' || e.key === 'F') {
+                    e.preventDefault();
+                    toggleFullscreen();
                 }
             });
         };
+
+        /**
+         * Fullscreen Mode Toggle
+         */
+        function toggleFullscreen() {
+            const docEl = document.documentElement;
+            const isFullscreen = document.fullscreenElement || document.webkitFullscreenElement;
+
+            if (!isFullscreen) {
+                if (docEl.requestFullscreen) {
+                    docEl.requestFullscreen().catch(() => {
+                        showToast('Fullscreen blocked by browser or embedded preview frame.');
+                    });
+                } else if (docEl.webkitRequestFullscreen) {
+                    docEl.webkitRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            }
+        }
+
+        function updateFullscreenButtonUI() {
+            const isFullscreen = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+            const iconEl = document.getElementById('fullscreenIcon');
+            const labelEl = document.getElementById('fullscreenLabel');
+            if (iconEl) iconEl.textContent = isFullscreen ? '🗗' : '⛶';
+            if (labelEl) labelEl.textContent = isFullscreen ? 'Exit Fullscreen' : 'Fullscreen';
+        }
 
         function isAnyModalOpen() {
             return !document.getElementById('editModal').classList.contains('hidden') ||
@@ -707,7 +789,7 @@
          */
         function loadSavedExhibits() {
             try {
-                const saved = localStorage.getItem('museum_bingo_exhibits_v6');
+                const saved = localStorage.getItem('museum_bingo_exhibits_v8');
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     if (Array.isArray(parsed) && parsed.length > 0) {
@@ -723,7 +805,7 @@
 
         function saveExhibitsToStorage() {
             try {
-                localStorage.setItem('museum_bingo_exhibits_v6', JSON.stringify(exhibits));
+                localStorage.setItem('museum_bingo_exhibits_v8', JSON.stringify(exhibits));
             } catch (err) {
                 showToast('Note: Changes saved for this active session.');
             }
@@ -886,7 +968,11 @@
             // Set Tag & Title
             const tagEl = document.getElementById('activeExhibitTag');
             if (item.tag && item.tag.trim() !== '') {
-                tagEl.textContent = item.tag;
+                const cleanTag = stripEmojiFlag(item.tag);
+                const flagUrl = getFlagUrlForLocation(cleanTag);
+                tagEl.innerHTML = flagUrl
+                    ? `<img src="${flagUrl}" alt="Country flag" class="w-8 h-5 object-cover rounded-[3px] border border-amber-400/70 shadow-xs shrink-0"><span>${escapeHtml(cleanTag)}</span>`
+                    : escapeHtml(cleanTag);
                 tagEl.classList.remove('hidden');
             } else {
                 tagEl.classList.add('hidden');
@@ -944,7 +1030,7 @@
         }
 
         /**
-         * Render the Called Exhibits History Sidebar (List or Compact Grid view)
+         * Render the Called Exhibits History Sidebar (Compact List or Grid view)
          */
         function renderCalledHistory() {
             const listEl = document.getElementById('calledHistoryList');
@@ -952,31 +1038,31 @@
             badgeCount.textContent = `${calledHistory.length} / ${exhibits.length}`;
 
             if (calledHistory.length === 0) {
-                listEl.className = 'flex-1 overflow-y-auto space-y-2.5 pr-1';
+                listEl.className = 'flex-1 overflow-y-auto space-y-2 pr-1';
                 listEl.innerHTML = `
-                    <div id="emptyHistoryMsg" class="h-full min-h-[200px] flex flex-col items-center justify-center text-center text-slate-500 p-4">
-                        <span class="text-3xl mb-2 opacity-60">🎱</span>
-                        <p class="text-sm">No exhibits drawn yet.<br>Drawn items will appear here in order.</p>
+                    <div id="emptyHistoryMsg" class="h-full min-h-[180px] flex flex-col items-center justify-center text-center text-slate-500 p-4">
+                        <span class="text-2xl mb-2 opacity-60">🎱</span>
+                        <p class="text-xs">No exhibits drawn yet.<br>Drawn items will appear here in order.</p>
                     </div>
                 `;
                 return;
             }
 
             if (historyGridView) {
-                listEl.className = 'flex-1 overflow-y-auto grid grid-cols-2 gap-2.5 pr-1 content-start';
+                listEl.className = 'flex-1 overflow-y-auto grid grid-cols-2 gap-2 pr-1 content-start';
                 listEl.innerHTML = calledHistory.map((item, idx) => {
                     const isLatest = idx === 0;
                     return `
-                        <div class="p-2 rounded-2xl border flex flex-col items-center text-center relative ${isLatest ? 'bg-amber-500/15 border-amber-400/70' : 'bg-slate-800/70 border-slate-700/70'}">
-                            <div style="background-color: ${item.ballColor}" class="w-6 h-6 rounded-full flex items-center justify-center text-white font-extrabold text-[11px] shadow absolute top-1.5 left-1.5 z-10">
+                        <div class="p-1.5 rounded-xl border flex flex-col items-center text-center relative ${isLatest ? 'bg-amber-500/15 border-amber-400/70' : 'bg-slate-800/70 border-slate-700/70'}">
+                            <div style="background-color: ${item.ballColor}" class="w-5 h-5 rounded-full flex items-center justify-center text-white font-extrabold text-[10px] shadow absolute top-1 left-1 z-10">
                                 ${item.ballNumber}
                             </div>
-                            <div class="w-full h-20 rounded-xl overflow-hidden bg-slate-950 border border-slate-700 mb-1.5 flex items-center justify-center">
+                            <div class="w-full h-14 rounded-lg overflow-hidden bg-slate-950 border border-slate-700 mb-1 flex items-center justify-center">
                                 <img src="${item.imageUrl}" alt="${escapeHtml(item.name)}"
-                                    onerror="this.outerHTML='<div class=\\'text-2xl\\'>🏛️</div>'"
+                                    onerror="this.outerHTML='<div class=\\'text-xl\\'>🏛️</div>'"
                                     class="w-full h-full object-contain">
                             </div>
-                            <p class="font-bold text-xs text-slate-100 leading-tight line-clamp-2" title="${escapeHtml(item.name)}">
+                            <p class="font-semibold text-[11px] text-slate-100 leading-tight line-clamp-2" title="${escapeHtml(item.name)}">
                                 ${escapeHtml(item.name)}
                             </p>
                         </div>
@@ -985,31 +1071,37 @@
                 return;
             }
 
-            listEl.className = 'flex-1 overflow-y-auto space-y-2.5 pr-1';
+            listEl.className = 'flex-1 overflow-y-auto space-y-2 pr-1';
             listEl.innerHTML = calledHistory.map((item, idx) => {
                 const isLatest = idx === 0;
                 const thumbHtml = item.imageUrl
-                    ? `<img src="${item.imageUrl}" alt="${escapeHtml(item.name)}" onerror="this.outerHTML='<div class=\\'w-full h-full flex items-center justify-center text-lg\\'>🏛️</div>'" class="w-full h-full object-cover">`
-                    : `<div class="w-full h-full flex items-center justify-center bg-slate-950 text-lg">🏛️</div>`;
+                    ? `<img src="${item.imageUrl}" alt="${escapeHtml(item.name)}" onerror="this.outerHTML='<div class=\\'w-full h-full flex items-center justify-center text-sm\\'>🏛️</div>'" class="w-full h-full object-cover">`
+                    : `<div class="w-full h-full flex items-center justify-center bg-slate-950 text-sm">🏛️</div>`;
+
+                const cleanTag = stripEmojiFlag(item.tag);
+                const flagUrl = getFlagUrlForLocation(cleanTag);
+                const tagHtml = cleanTag
+                    ? `<p class="text-[10px] text-slate-400 truncate flex items-center gap-1 mt-0.5">${flagUrl ? `<img src="${flagUrl}" alt="" class="w-4 h-2.5 object-cover rounded-[2px] shrink-0">` : ''}<span>${escapeHtml(cleanTag)}</span></p>`
+                    : '';
 
                 return `
-                    <div class="flex items-center gap-3 p-2.5 rounded-2xl border transition ${isLatest ? 'bg-amber-500/15 border-amber-400/60 shadow-md' : 'bg-slate-800/70 border-slate-700/70'}">
+                    <div class="flex items-center gap-2 p-2 rounded-xl border transition ${isLatest ? 'bg-amber-500/15 border-amber-400/60 shadow-sm' : 'bg-slate-800/70 border-slate-700/70'}">
                         <!-- Ball Number Pill -->
-                        <div style="background-color: ${item.ballColor}" class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-white font-extrabold text-xs shadow">
+                        <div style="background-color: ${item.ballColor}" class="w-6 h-6 rounded-full shrink-0 flex items-center justify-center text-white font-extrabold text-[11px] shadow">
                             ${item.ballNumber}
                         </div>
                         <!-- Thumbnail -->
-                        <div class="w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-slate-600 bg-slate-900">
+                        <div class="w-9 h-9 rounded-lg overflow-hidden shrink-0 border border-slate-600 bg-slate-900">
                             ${thumbHtml}
                         </div>
                         <!-- Exhibit Name -->
                         <div class="min-w-0 flex-1">
-                            <p class="font-bold text-sm sm:text-base text-slate-100 leading-snug truncate" title="${escapeHtml(item.name)}">
+                            <p class="font-semibold text-xs text-slate-100 leading-snug truncate" title="${escapeHtml(item.name)}">
                                 ${escapeHtml(item.name)}
                             </p>
-                            ${item.tag ? `<p class="text-[11px] text-slate-400 truncate">${escapeHtml(item.tag)}</p>` : ''}
+                            ${tagHtml}
                         </div>
-                        ${isLatest ? '<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 shrink-0">Latest</span>' : ''}
+                        ${isLatest ? '<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 shrink-0">Latest</span>' : ''}
                     </div>
                 `;
             }).join('');
@@ -1267,13 +1359,17 @@
                     <div class="grid grid-cols-3 gap-2">
                         ${card.squares.map(sq => `
                             <div class="border border-slate-300 bg-slate-50 rounded-xl p-1.5 flex flex-col items-center justify-between text-center min-h-[104px]">
-                                <div class="w-full h-12 rounded-lg overflow-hidden bg-slate-200 mb-1 flex items-center justify-center">
+                                <div class="w-full h-12 rounded-lg overflow-hidden bg-slate-200 mb-1 flex items-center justify-center relative">
                                     <img src="${sq.imageUrl}" alt="${escapeHtml(sq.name)}"
                                         onerror="this.outerHTML='<span class=\\'text-lg\\'>🏛️</span>'"
                                         class="w-full h-full object-cover">
+                                    ${sq.flagUrl ? `<img src="${sq.flagUrl}" alt="" class="w-7 h-5 object-cover rounded-[2px] border border-white shadow absolute top-1 right-1">` : ''}
                                 </div>
                                 <p class="font-bold text-[11px] text-slate-900 leading-tight">${escapeHtml(sq.name)}</p>
-                                <p class="text-[9px] text-slate-500 leading-tight">${escapeHtml(sq.city)}</p>
+                                <p class="text-[9px] text-slate-500 leading-tight flex items-center justify-center gap-1">
+                                    ${sq.flagUrl ? `<img src="${sq.flagUrl}" alt="" class="w-4 h-3 object-cover rounded-[1px] shrink-0">` : ''}
+                                    <span>${escapeHtml(sq.city)}</span>
+                                </p>
                             </div>
                         `).join('')}
                     </div>
@@ -1304,7 +1400,10 @@
                     <div class="card-grid">
                         ${card.squares.map(sq => `
                             <div class="cell">
-                                <img src="${sq.imageUrl}" alt="${escapeHtml(sq.name)}" onerror="this.style.display='none'">
+                                <div class="cell-img-wrap">
+                                    <img class="museum-photo" src="${sq.imageUrl}" alt="${escapeHtml(sq.name)}" onerror="this.style.display='none'">
+                                    ${sq.flagUrl ? `<img class="flag-badge" src="${sq.flagUrl}" alt="">` : ''}
+                                </div>
                                 <div class="cell-name">${escapeHtml(sq.name)}</div>
                                 <div class="cell-city">${escapeHtml(sq.city)}</div>
                             </div>
@@ -1373,12 +1472,29 @@
                             text-align: center;
                             overflow: hidden;
                         }
-                        .cell img {
+                        .cell-img-wrap {
+                            position: relative;
                             width: 100%;
                             height: 15mm;
+                            margin-bottom: 1mm;
+                        }
+                        .cell-img-wrap img.museum-photo {
+                            width: 100%;
+                            height: 100%;
                             object-fit: cover;
                             border-radius: 4px;
-                            margin-bottom: 1mm;
+                            display: block;
+                        }
+                        .cell-img-wrap img.flag-badge {
+                            position: absolute;
+                            top: 1mm;
+                            right: 1mm;
+                            width: 7.5mm;
+                            height: 5.2mm;
+                            object-fit: cover;
+                            border-radius: 1.5px;
+                            border: 0.4mm solid #fff;
+                            box-shadow: 0 1px 2px rgba(0,0,0,0.35);
                         }
                         .cell-name {
                             font-weight: 700;
